@@ -1,0 +1,331 @@
+/* The globe: the dark close of the page begins here and runs on into the footer. */
+
+.globe {
+  --ink: #edf1f6;
+  --muted: rgb(237 241 246 / 0.72);
+  --line: rgb(237 241 246 / 0.15);
+  --line-strong: rgb(237 241 246 / 0.6);
+  background: var(--g-dark);
+  color: var(--ink);
+}
+
+.globe :focus-visible,
+.globe:focus-visible {
+  outline-color: #ffffff;
+}
+
+/* on the dark ground the filled button is white, as it is on the sky */
+.globe .btn {
+  --fill: #ffffff;
+  --text: var(--g-dark);
+}
+
+.globe .btn:hover {
+  background: color-mix(in srgb, #ffffff 86%, var(--g-dark));
+}
+
+.globe .btn.second {
+  --fill: transparent;
+  --text: var(--ink);
+}
+
+.globe .btn.second:hover {
+  background: rgb(237 241 246 / 0.1);
+}
+
+.globe-in {
+  display: grid;
+  gap: var(--s-7);
+}
+
+.globe-head,
+.globe-side {
+  display: grid;
+  gap: var(--s-4);
+  align-content: start;
+}
+
+/* room under the globe for the line that says how it is lit */
+.globe-stage {
+  margin-bottom: var(--s-6);
+}
+
+.globe-read:empty {
+  display: none;
+}
+
+.globe-report {
+  display: grid;
+  gap: var(--s-5);
+  margin-bottom: var(--s-4);
+  padding-top: var(--s-5);
+  border-top: 1px solid var(--line);
+}
+
+.globe-report h3 {
+  overflow-wrap: anywhere;
+}
+
+.globe-where {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1) var(--s-4);
+  margin-top: var(--s-2);
+  color: var(--muted);
+}
+
+.globe-now {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-5);
+}
+
+.globe-temp {
+  font-size: var(--t-h1);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.globe-sky {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--t-lead);
+}
+
+/* the figures: a ruled list, label on the left, value on the right */
+.globe-facts div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-4);
+  padding: var(--s-3) 0;
+  border-top: 1px solid var(--line);
+}
+
+.globe-facts div:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.globe-facts dt {
+  color: var(--muted);
+}
+
+.globe-facts dd {
+  text-align: right;
+}
+
+.globe-wait {
+  color: var(--muted);
+}
+
+.globe-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+}
+
+/* ── The globe itself ──────────────────────────────────────────────────────── */
+.globe-stage {
+  position: relative;
+  width: 100%;
+  max-width: 640px;
+  margin-inline: auto;
+  aspect-ratio: 1;
+}
+
+.globe-stage.flat {
+  aspect-ratio: 2;
+  max-width: none;
+}
+
+.globe-box {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  cursor: grab;
+  outline-offset: 6px;
+  /* an up-and-down swipe scrolls the page; a sideways one turns the globe */
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.globe-box:active {
+  cursor: grabbing;
+}
+
+.globe-box.flat {
+  border-radius: var(--r-1);
+  overflow: hidden;
+  cursor: crosshair;
+}
+
+.globe-canvas,
+.globe-flat-map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* shown to someone turning the globe with the keyboard: Enter reads the weather under this cross */
+.globe-centre {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  background:
+    linear-gradient(#ffffff, #ffffff) 50% 50% / 100% 2px no-repeat,
+    linear-gradient(#ffffff, #ffffff) 50% 50% / 2px 100% no-repeat;
+  filter: drop-shadow(0 0 1px #08111c) drop-shadow(0 0 1px #08111c);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.globe-box:focus-visible .globe-centre {
+  opacity: 1;
+}
+
+/* the marks: each sits at the top left corner and is moved to its place */
+.globe-pin,
+.globe-sun {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.globe-box.flat .globe-pin {
+  left: auto;
+  top: auto;
+}
+
+.globe-sun svg {
+  position: absolute;
+  left: -9px;
+  top: -9px;
+  color: var(--sun);
+  filter: drop-shadow(0 0 1px rgb(8 17 28 / 0.9));
+}
+
+.globe-pin-dot {
+  position: absolute;
+  left: -8px;
+  top: -8px;
+  width: 16px;
+  height: 16px;
+  border: 3px solid var(--g-dark);
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 0 1.5px #ffffff;
+}
+
+.globe-pin-label {
+  position: absolute;
+  left: 16px;
+  top: -15px;
+  display: block;
+  padding: 6px var(--s-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-1);
+  background: var(--g-dark);
+  color: var(--ink);
+  font-size: var(--t-small);
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.globe-pin.flip .globe-pin-label {
+  left: auto;
+  right: 16px;
+}
+
+.globe-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--muted);
+}
+
+.globe-stage.flat .globe-loading {
+  border-radius: var(--r-1);
+}
+
+.globe-pause {
+  position: absolute;
+  right: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: #ffffff;
+}
+
+.globe-pause svg {
+  box-sizing: content-box;
+  padding: 7px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  transition: background-color 150ms var(--ease);
+}
+
+.globe-pause:hover svg {
+  background: rgb(255 255 255 / 0.16);
+}
+
+.globe-note {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  margin-top: var(--s-3);
+  color: var(--muted);
+  font-size: var(--t-small);
+  text-align: center;
+}
+
+.globe + .foot {
+  border-top: 1px solid rgb(237 241 246 / 0.15);
+}
+
+@media (min-width: 720px) {
+  .globe-in {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-rows: auto 1fr;
+    gap: var(--s-6) var(--gap);
+    align-items: start;
+  }
+
+  .globe-head {
+    grid-column: 1 / span 5;
+    grid-row: 1;
+  }
+
+  .globe-side {
+    grid-column: 1 / span 5;
+    grid-row: 2;
+  }
+
+  .globe-stage {
+    grid-column: 7 / -1;
+    grid-row: 1 / span 2;
+    margin-inline: 0 auto;
+  }
+
+  .globe-stage.flat {
+    grid-column: 6 / -1;
+  }
+}

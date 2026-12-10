@@ -1,0 +1,135 @@
+/* Every colour, size and space the page uses is named here once. */
+
+:root {
+  /* One family throughout: Host Grotesk, at two weights (400 and 500). */
+  --font: 'Host Grotesk Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+
+  /* Space: one scale. */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+  --s-9: 96px;
+  --s-10: 128px;
+
+  /* Corners: one scale. Buttons and fields take the smallest. */
+  --r-1: 8px;
+  --r-2: 12px;
+  --r-3: 20px;
+
+  /* Type sizes at phone width; the wide ones follow below. */
+  --t-h1: 38px;
+  --t-h2: 30px;
+  --t-h3: 24px;
+  --t-lead: 18px;
+  --t-body: 16px;
+  --t-small: 14px;
+  --t-label: 13px;
+  --t-stat: 28px;
+
+  /* The page's frame */
+  --gut: 24px; /* space at each side */
+  --gap: 24px; /* between columns */
+  --head: 56px; /* the fixed bar across the top */
+  --pad-top: 72px; /* above a section's heading */
+  --pad-bottom: 56px; /* under a section */
+
+  /* Motion: one curve for things that answer a hand, one for things that arrive. */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --arrive: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* The page under the sky, by day: two near-white grounds, one near-black, one ink, one blue that
+     means "you can act on this" (the main button, links, the focus ring). */
+  --g-main: #f4f6f9;
+  --g-alt: #e8ecf1;
+  --g-dark: #08111c;
+  --ink: #0c1420;
+  --muted: #566173;
+  --line: rgb(12 20 32 / 0.13);
+  --line-strong: rgb(12 20 32 / 0.55);
+  --action: #1a56d6;
+  --on-action: #ffffff;
+  --danger: #b3261e;
+  --rain: #2a72c9; /* bars for the chance of rain */
+  --mark: #0c1420; /* the "now" dot and the crosshair on the chart */
+
+  /* Air quality, 1 (good) to 5 (very poor). Always shown with its number and name as well. */
+  --air-1: #2f9e5c;
+  --air-2: #86b235;
+  --air-3: #dba800;
+  --air-4: #e0692b;
+  --air-5: #a61e3c;
+
+  /* The sky over the place on screen. These seven are replaced from the weather and the sun's height
+     (src/sky/palette.js) as soon as there is weather; what stands here is a clear day. White text on
+     the sky, its bands or its ground always passes WCAG AA. */
+  --sky-top: #00419d;
+  --sky-mid: #1e64c4;
+  --sky-low: #3271cc;
+  --sky-ground: #001e52;
+  --sky-band-1: #073e89;
+  --sky-band-2: #022f70;
+  --sky-band-3: #01235c;
+  --on-sky: #ffffff;
+  --on-ground-2: rgb(255 255 255 / 0.74); /* quieter words, on the dark ground only */
+  --sky-line: rgb(255 255 255 / 0.18);
+  --sky-line-strong: rgb(255 255 255 / 0.6);
+  --sun: #fff3c9;
+
+  color-scheme: light;
+}
+
+/* The same page when it is night at the place on screen */
+:root[data-theme='dark'] {
+  --g-main: #070d16;
+  --g-alt: #0e1724;
+  --g-dark: #03070d;
+  --ink: #edf1f6;
+  --muted: #93a0b2;
+  --line: rgb(237 241 246 / 0.15);
+  --line-strong: rgb(237 241 246 / 0.6);
+  --action: #7aa7ff;
+  --on-action: #06101f;
+  --danger: #ff8a80;
+  --rain: #5aa2ee;
+  --mark: #edf1f6;
+
+  --air-1: #4cc27d;
+  --air-2: #a6cf52;
+  --air-3: #f2c84b;
+  --air-4: #f58a52;
+  --air-5: #ef6a8b;
+
+  color-scheme: dark;
+}
+
+@media (min-width: 720px) {
+  :root {
+    --t-h1: 56px;
+    --t-h2: 40px;
+    --t-h3: 26px;
+    --t-lead: 19px;
+    --t-stat: 32px;
+    --gut: 48px;
+    --head: 72px;
+    --pad-top: 96px;
+    --pad-bottom: 64px;
+  }
+}
+
+@media (min-width: 1100px) {
+  :root {
+    --t-h1: 72px;
+    --t-h2: 48px;
+    --t-h3: 28px;
+    --t-lead: 20px;
+    --t-stat: 38px;
+    --gut: 80px;
+    --pad-top: 120px;
+    --pad-bottom: 72px;
+  }
+}
