@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Weather Dashboard: live weather and a five-day forecast for any place</title>
+    <meta name="description" content="Current conditions under a live sky, the next five days in three-hour steps, air quality and the sun's path for any place on Earth." />
+    <meta name="theme-color" content="#00419d" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Weather Dashboard" />
+    <meta property="og:description" content="Current conditions under a live sky, the next five days in three-hour steps, air quality and the sun's path for any place on Earth." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- The page's one typeface, fetched early so the large temperature is drawn in it from the first frame. -->
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="./node_modules/@fontsource-variable/host-grotesk/files/host-grotesk-latin-wght-normal.woff2" />
+    <script>
+      // Before anything is drawn: put back the sky this browser saw last, so a night page does not open on a day sky.
+      try {
+        var look = JSON.parse(localStorage.getItem('weather.look'))
+        var names = { top: '--sky-top', mid: '--sky-mid', low: '--sky-low', ground: '--sky-ground', b1: '--sky-band-1', b2: '--sky-band-2', b3: '--sky-band-3' }
+        var ok = look && typeof look === 'object'
+        for (var key in names) ok = ok && /^#[0-9a-f]{6}$/.test(look[key])
+        if (ok) {
+          for (var name in names) document.documentElement.style.setProperty(names[name], look[name])
+          document.documentElement.dataset.theme = look.theme === 'dark' ? 'dark' : 'light'
+        }
+      } catch (e) {}
+    </script>
+    <script>
+      // The first weather is asked for here, while the page's script is still being fetched, so the two
+      // waits overlap. The place is the one in the address, else the one this browser showed last, else
+      // wherever the server says the visitor roughly is. src/api.js picks the answers up (window.__early).
+      ;(function () {
+        try {
+          var early = (window.__early = {})
+          var get = function (path) {
+            return fetch('/api' + path).then(function (reply) {
+              if (!reply.ok) throw new Error('refused')
+              return reply.json()
+            })
+          }
+          // a number, or a number written out; never a blank or a missing value (which would count as 0)
+          var num = function (value) {
+            return typeof value === 'number' ? value : typeof value === 'string' && value.trim() !== '' ? Number(value) : NaN
+          }
+          var isPoint = function (lat, lon) {
+            return isFinite(lat) && isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180
+          }
+          var weather = function (lat, lon) {
+            lat = Math.round(lat * 10000) / 10000
+            lon = Math.round(lon * 10000) / 10000
+            var promise = get('/weather?lat=' + encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lon))
+            promise.catch(function () {})
+            early.weather = { lat: lat, lon: lon, promise: promise }
+          }
+          var q = new URLSearchParams(location.search)
+          var last = null
+          if (q.has('lat') && q.has('lon')) last = { lat: q.get('lat'), lon: q.get('lon') }
+          else {
+            // a browser may refuse storage to a page shown inside another site: then it is as if nothing was kept
+            try {
+              last = JSON.parse(localStorage.getItem('weather.last'))
+            } catch (e) {}
+          }
+          if (last && isPoint(num(last.lat), num(last.lon))) weather(num(last.lat), num(last.lon))
+          else {
+            early.near = get('/geo/near')
+            early.near
+              .then(function (found) {
+                var place = found && found.place
+                if (place && place.name && isPoint(num(place.lat), num(place.lon))) weather(num(place.lat), num(place.lon))
+              })
+              .catch(function () {})
+          }
+        } catch (e) {}
+      })()
+    </script>
+  </head>
+  <body>
+    <!-- Until the page's script has run, the top of the page is already its sky. -->
+    <div id="root">
+      <div class="hero-screen first">
+        <noscript><p class="wrap">This page needs JavaScript to fetch and draw the weather.</p></noscript>
+      </div>
+    </div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
